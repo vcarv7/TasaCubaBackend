@@ -5,8 +5,10 @@ WORKDIR /app
 # Copiamos los archivos de dependencias
 COPY package.json pnpm-lock.yaml ./
 
-# Instalamos pnpm y las dependencias del proyecto
+# Instalamos pnpm usando corepack (que viene con Node)
 RUN corepack enable && corepack prepare pnpm@latest --activate
+
+# Instalamos las dependencias del proyecto usando pnpm
 RUN pnpm install --frozen-lockfile
 
 # Copiamos el resto del código
@@ -15,5 +17,5 @@ COPY . .
 # Exponemos el puerto (Fly.io lo mapea internamente)
 EXPOSE 3000
 
-# Comando de arranque
+# Arrancamos la app
 CMD ["pnpm", "start"]
