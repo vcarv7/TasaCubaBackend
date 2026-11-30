@@ -1,5 +1,9 @@
+import dotenv from 'dotenv';
+dotenv.config({ quiet: true })
+
 import express from 'express';
 import { bccRated } from './services/bancoCentral.js'
+import { elToqueRates } from './services/elToque.js'
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -32,6 +36,15 @@ app.get('/api/rates', async (req, res) => {
     } catch (error) {
         console.error('Error BCC:', error.message)
         result.sources_status.bcc = 'error'
+    }
+
+    try {
+        const eltoque = await elToqueRates();
+        result.rates.eltoque = eltoque
+        result.sources_status.eltoque = 'ok'
+    } catch (error) {
+        console.error('Error elTOQUE:', error.message)
+        result.sources_status.eltoque = 'error'
     }
 
     res.json(result)
