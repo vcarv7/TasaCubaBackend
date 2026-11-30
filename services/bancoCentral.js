@@ -3,7 +3,7 @@
 import { withCache } from '../lib/cache.js'
 
 const BCC_URL = 'https://api.bc.gob.cu/v1/tasas-de-cambio/activas'
-const CACHE_MS = 5 * 60 * 1000
+const CACHE_MS = 15 * 60 * 1000
 
 export const bccRated = withCache(async () => {
     const response = await fetch(BCC_URL, {
