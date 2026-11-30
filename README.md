@@ -155,6 +155,32 @@ cuando alguien consulta el endpoint después de vencido su TTL.
 Los errores no se cachean, de modo que una fuente que falla se reintenta en la
 siguiente petición.
 
+## Despliegue
+
+El repositorio incluye un `Dockerfile` y un `fly.toml` listos para
+[Fly.io](https://fly.io).
+
+```bash
+fly apps create tasacubabackend
+fly secrets set ELTOQUE_API_TOKEN=eyJ... --app tasacubabackend
+fly deploy
+```
+
+La imagen parte de `node:24-alpine` e instala dependencias con pnpm respetando
+el lockfile. El token **nunca** viaja dentro de la imagen: `.dockerignore`
+excluye `.env` y el valor se inyecta como secret en tiempo de ejecución.
+
+`fly.toml` define el health check sobre `/api/health` y arranca la máquina bajo
+demanda (`min_machines_running = 0`). Si preferís mantenerla siempre encendida
+—y conservar la caché en memoria—, cambiá ese valor a `1`.
+
+### Docker local
+
+```bash
+docker build -t tasacuba .
+docker run -p 3000:3000 -e ELTOQUE_API_TOKEN=eyJ... tasacuba
+```
+
 ## Notas de despliegue
 
 - Definí `ELTOQUE_API_TOKEN` en el entorno del servidor; `.env` es solo para

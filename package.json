@@ -12,13 +12,6 @@
   "keywords": [],
   "author": "Victor Cardoso",
   "license": "MIT",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.23.0",
-      "onFail": "download"
-    }
-  },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
     "dotenv": "^18.0.10",
