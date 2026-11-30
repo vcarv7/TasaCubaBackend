@@ -4,6 +4,7 @@ dotenv.config({ quiet: true })
 import express from 'express';
 import { bccRated } from './services/bancoCentral.js'
 import { elToqueRates } from './services/elToque.js'
+import { qvaPayRates } from './services/qvaPay.js'
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -45,6 +46,15 @@ app.get('/api/rates', async (req, res) => {
     } catch (error) {
         console.error('Error elTOQUE:', error.message)
         result.sources_status.eltoque = 'error'
+    }
+
+    try {
+        const qvapay = await qvaPayRates();
+        result.rates.qvapay = qvapay
+        result.sources_status.qvapay = 'ok'
+    } catch (error) {
+        console.error('Error QvaPay:', error.message)
+        result.sources_status.qvapay = 'error'
     }
 
     res.json(result)
