@@ -1,17 +1,11 @@
 // Consulta de la TRMI del mercado informal (elTOQUE)
 
+import { withCache } from '../lib/cache.js'
+
 const ELTOQUE_URL = 'https://tasas.eltoque.com/v1/trmi'
+const CACHE_MS = 5 * 60 * 1000
 
-const CACHE_MS = 5 * 60 * 1000 // 5 minutos
-
-let cache = null
-
-export async function elToqueRates() {
-    
-    if (cache && Date.now() - cache.at < CACHE_MS) {
-        return cache.data
-    }
-
+export const elToqueRates = withCache(async () => {
     const token = process.env.ELTOQUE_API_TOKEN
 
     if (!token) {
@@ -19,6 +13,7 @@ export async function elToqueRates() {
     }
 
     const response = await fetch(ELTOQUE_URL, {
+        signal: AbortSignal.timeout(8000),
         headers: {
             Authorization: `Bearer ${token}`,
             Accept: '*/*'
@@ -44,13 +39,9 @@ export async function elToqueRates() {
         throw new Error('Respuesta inesperada de elTOQUE')
     }
 
-    const resultado = {
+    return {
         usd: tasas.USD ?? null,
         eur: tasas.ECU ?? null, // elTOQUE usa "ECU" para el euro
         mlc: tasas.MLC ?? null
     }
-
-    cache = { at: Date.now(), data: resultado }
-
-    return resultado
-}
+}, CACHE_MS)

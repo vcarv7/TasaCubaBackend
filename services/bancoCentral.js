@@ -1,15 +1,20 @@
 // Consulta de la Tasa del Banco Central de Cuba (BCC)
 
-const BCC_URL = 'https://api.bc.gob.cu/v1/tasas-de-cambio/activas'
+import { withCache } from '../lib/cache.js'
 
-export async function bccRated() {
-    const response = await fetch(BCC_URL)
+const BCC_URL = 'https://api.bc.gob.cu/v1/tasas-de-cambio/activas'
+const CACHE_MS = 5 * 60 * 1000
+
+export const bccRated = withCache(async () => {
+    const response = await fetch(BCC_URL, {
+        signal: AbortSignal.timeout(8000)
+    })
 
     if (!response.ok) {
         throw new Error(`BCC respondio con estado ${response.status}`)
     }
 
-    const data = await response.json();
+    const data = await response.json()
 
     if (!Array.isArray(data.tasas)) {
         throw new Error('Respuesta inesperada del BCC')
@@ -26,7 +31,6 @@ export async function bccRated() {
     return {
         valueTasaEspecial: usdRate.tasaEspecial,
         valueTasaOficial: usdRate.tasaOficial,
-        valueTasaPublica: usdRate.tasaPublica,
-
+        valueTasaPublica: usdRate.tasaPublica
     }
-}
+}, CACHE_MS)
