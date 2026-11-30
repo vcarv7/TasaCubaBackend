@@ -9,6 +9,17 @@ import { qvaPayRates } from './services/qvaPay.js'
 const app = express()
 const PORT = process.env.PORT || 3000
 
+app.get('/', (req, res) => {
+    res.json({
+        name: 'TasaCuba API',
+        status: 'ok',
+        endpoints: {
+            health: '/api/health',
+            rates: '/api/rates'
+        }
+    })
+})
+
 // Endpoind de Prueba: responde un JSON simple
 
 app.get('/api/health', (req, res) => {

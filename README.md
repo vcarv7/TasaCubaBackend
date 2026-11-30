@@ -19,6 +19,21 @@ APIs distintas, tres formatos y tres esquemas de autenticación.
 
 ## Endpoints
 
+### `GET /`
+
+Índice de la API: nombre del servicio y rutas disponibles.
+
+```json
+{
+  "name": "TasaCuba API",
+  "status": "ok",
+  "endpoints": {
+    "health": "/api/health",
+    "rates": "/api/rates"
+  }
+}
+```
+
 ### `GET /api/health`
 
 Verificación de disponibilidad del servicio.
