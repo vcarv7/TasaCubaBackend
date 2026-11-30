@@ -1,0 +1,42 @@
+import express from 'express';
+import { bccRated } from './services/bancoCentral.js'
+
+const app = express()
+const PORT = process.env.PORT || 3000
+
+// Endpoind de Prueba: responde un JSON simple
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', message: 'Tasa backend funcionado' })
+})
+
+app.get('/api/rates', async (req, res) => {
+    const result = {
+        updated_at: new Date().toISOString(),
+        rates: {
+            eltoque: null,
+            qvapay: null,
+            bcc: null
+        },
+        sources_status: {
+            eltoque: 'pending',
+            qvapay: 'pending',
+            bcc: 'pending'
+        }
+    }
+
+    try {
+        const bcc = await bccRated();
+        result.rates.bcc = bcc
+        result.sources_status.bcc = 'ok'
+    } catch (error) {
+        console.error('Error BCC:', error.message)
+        result.sources_status.bcc = 'error'
+    }
+
+    res.json(result)
+})
+
+app.listen(PORT, () => {
+    console.log(`Servidor corriendo en http://localhost:${PORT}`)
+})
